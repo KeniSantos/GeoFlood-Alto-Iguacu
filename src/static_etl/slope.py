@@ -2,6 +2,7 @@ import numpy as np
 import rioxarray
 import geopandas as gpd
 from shapely.geometry import box
+import gc
 
 def gerar_slope(bbox: tuple[float, float, float, float], path_dem_1_4: str, path: str) -> None:
     dem_utm = rioxarray.open_rasterio(path_dem_1_4, masked=True).squeeze(drop=True)
@@ -45,3 +46,8 @@ def gerar_slope(bbox: tuple[float, float, float, float], path_dem_1_4: str, path
         nodata=np.nan,
         compress="LZW",
     )
+
+    dem_utm.close()
+    slope_recortado.close()
+    del dem_utm
+    gc.collect()
