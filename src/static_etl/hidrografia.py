@@ -24,7 +24,7 @@ def gerar_hidrografia(bbox: tuple[float, float, float, float], path: str, driver
     agua_utm = (
         agua_osm.clip(box(*bbox_1_4))
         .pipe(lambda gdf: gdf[~gdf.geometry.is_empty])
-        .to_crs("EPSG:31982")
+        .to_crs("EPSG:32722")
     )
         
     agua_utm.to_file(
