@@ -41,7 +41,7 @@ def salvar_hand(path_dem: str, bbox: tuple[float, float, float, float], hand: Ra
     dem_ref = rioxarray.open_rasterio(path_dem, masked=True).squeeze(drop=True)
     utm_crs = dem_ref.rio.crs
 
-    bbox_sirgas = "EPSG:4674"
+    bbox_sirgas = "EPSG:4326"
     bbox_final_utm = gpd.GeoSeries([box(*bbox)], crs=bbox_sirgas).to_crs(utm_crs).total_bounds
     minx_f, miny_f, maxx_f, maxy_f = bbox_final_utm
 
