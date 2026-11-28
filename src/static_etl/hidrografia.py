@@ -8,10 +8,9 @@ def gerar_hidrografia(bbox: tuple[float, float, float, float], path: str, driver
     bbox_1_4 = scale(box(*bbox), xfact=1.4, yfact=1.4, origin="center").bounds
 
     tags_agua = {
-        "waterway": ["river", "stream", "canal", "ditch", "drain"],
-        "natural": "water",
+        "waterway": ["river", "canal"],
         "landuse": "reservoir",
-        "water": ["lake", "pond", "reservoir", "basin"],
+        "water": ["river", "lake", "reservoir"],
     }
 
     agua_osm = ox.features_from_bbox(
