@@ -19,6 +19,7 @@ dependencies = [
     "pystac-client>=0.9.1",
     "rasterio>=1.5.2",
     "rioxarray>=0.25.0",
+    "scikit-learn>=1.9.1",
     "shapely>=2.2.0",
     "xarray>=2026.9.0",
     "zarr>=3.4.2",
