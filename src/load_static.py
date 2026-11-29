@@ -55,8 +55,8 @@ gerar_hand(bbox, paths["hand_1_4"], paths["hand"], str(paths["dem"]))
 print("Gerando slope")
 gerar_slope(bbox, str(paths["dem"]), paths["slope"])
 
-print("Gerando hidrografia")
-gerar_hidrografia(bbox, paths["hidrografia"]["path"], paths["hidrografia"]["driver"])
+# print("Gerando hidrografia")
+# gerar_hidrografia(bbox, paths["hidrografia"]["path"], paths["hidrografia"]["driver"])
 
-print("Gerando distancia rios")
-gerar_distancia_rios(bbox, paths["hidrografia"]["path"], str(paths["dem"]), paths["distancia_rios"])
+# print("Gerando distancia rios")
+# gerar_distancia_rios(bbox, paths["hidrografia"]["path"], str(paths["dem"]), paths["distancia_rios"])
