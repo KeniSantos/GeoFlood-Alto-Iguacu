@@ -3,6 +3,11 @@ import numpy as np
 import pandas as pd
 from shapely.geometry import Point
 from pathlib import Path
+import rasterio
+from rasterio.warp import Resampling, reproject
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report, roc_auc_score
+from sklearn.model_selection import GroupKFold, cross_val_predict
 
 PATH = Path(__file__).parent / "static"
 
@@ -113,4 +118,30 @@ amostras = gpd.GeoDataFrame(
     pd.concat([pts_inund, pts_nao_inund], ignore_index=True),
     crs=TARGET_CRS,
 )
+
+RASTERS = {
+    "hand": PATH / "hand.tif",
+    "elevation": PATH / "elevation.tif",
+    "slope": PATH / "slope.tif",
+    "twi": PATH / "twi.tif",
+    "spi": PATH / "spi.tif",
+}
+
+tabela_pontos = amostras.to_crs(TARGET_CRS).copy()
+coords = [(geom.x, geom.y) for geom in tabela_pontos.geometry]
+
+for nome, caminho in RASTERS.items():
+    with rasterio.open(caminho) as src:
+        vals = []
+        for v in src.sample(coords):
+            val = float(v[0])
+            if src.nodata is not None and np.isclose(val, src.nodata):
+                val = np.nan
+            elif not np.isfinite(val):
+                val = np.nan
+            vals.append(val)
+        tabela_pontos[nome] = vals
+
+feature_cols = ["hand", "elevation", "slope", "twi", "spi"]
+df_ml = tabela_pontos.dropna(subset=feature_cols + ["classe_alvo"]).copy()
 
