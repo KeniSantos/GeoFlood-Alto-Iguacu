@@ -765,7 +765,7 @@
       <div class="topbar-badges">
         <div class="meta-pill">
           <span>Área Urbana Avaliada</span>
-          <strong id="hdr-area-urbana">144,31 km²</strong>
+          <strong id="hdr-area-urbana">—</strong>
         </div>
         <div class="meta-pill">
           <span>Modelo & Validação</span>
@@ -782,9 +782,7 @@
   <main class="container">
     <div class="disclaimer-bar">
       <strong>Nota Metodológica:</strong>
-      <span id="txt-aviso">
-        Mapa indicativo de suscetibilidade relativa baseado em relevo e cobertura do solo (HAND, elevação, declividade e MapBiomas). Não garante ocorrência de inundação nem substitui modelagem hidrodinâmica ou análise da rede de drenagem.
-      </span>
+      <span id="txt-aviso">Carregando…</span>
     </div>
 
     <section class="workspace">
@@ -812,29 +810,27 @@
         <div class="card hero-alta">
           <div class="hero-alta-top">
             <span class="hero-alta-label">Foco Crítico • Suscetibilidade Alta</span>
-            <span class="hero-alta-cut mono">P &ge; 0,80</span>
+            <span class="hero-alta-cut mono" id="hero-alta-cut">—</span>
           </div>
-          <div class="hero-alta-value" id="kpi-alta-area">3,75 km²</div>
-          <div class="hero-alta-sub" id="kpi-alta-sub">
-            2,60% da área urbana mapeada (144,31 km²)
-          </div>
+          <div class="hero-alta-value" id="kpi-alta-area">—</div>
+          <div class="hero-alta-sub" id="kpi-alta-sub">—</div>
 
           <div class="zones-row">
             <div class="zone-mini media">
               <div class="zone-mini-head">
                 <span class="swatch" style="background: var(--media);"></span>
-                Média (0,70–0,80)
+                <span id="lbl-media">Média</span>
               </div>
-              <div class="zone-mini-val" id="kpi-media-area">2,39 km²</div>
-              <div class="zone-mini-pct" id="kpi-media-pct">1,65% da área urbana</div>
+              <div class="zone-mini-val" id="kpi-media-area">—</div>
+              <div class="zone-mini-pct" id="kpi-media-pct">—</div>
             </div>
             <div class="zone-mini baixa">
               <div class="zone-mini-head">
                 <span class="swatch" style="background: var(--baixa);"></span>
-                Baixa (0,60–0,70)
+                <span id="lbl-baixa">Baixa</span>
               </div>
-              <div class="zone-mini-val" id="kpi-baixa-area">10,27 km²</div>
-              <div class="zone-mini-pct" id="kpi-baixa-pct">7,11% da área urbana</div>
+              <div class="zone-mini-val" id="kpi-baixa-area">—</div>
+              <div class="zone-mini-pct" id="kpi-baixa-pct">—</div>
             </div>
           </div>
         </div>
@@ -846,17 +842,17 @@
           </div>
 
           <div class="preset-group">
-            <button type="button" class="preset-btn" data-zone="baixa">Baixa (0,60–0,70)</button>
-            <button type="button" class="preset-btn" data-zone="media">Média (0,70–0,80)</button>
-            <button type="button" class="preset-btn active" data-zone="alta">Alta (&ge;0,80)</button>
+            <button type="button" class="preset-btn" data-zone="baixa">Baixa</button>
+            <button type="button" class="preset-btn" data-zone="media">Média</button>
+            <button type="button" class="preset-btn active" data-zone="alta">Alta</button>
           </div>
 
           <div class="control-block">
             <div class="control-label">
               <span>Corte Mínimo Contínuo</span>
-              <span class="badge-val" id="slider-val">0.80</span>
+              <span class="badge-val" id="slider-val">—</span>
             </div>
-            <input type="range" id="prob-slider" min="0.60" max="0.80" step="0.01" value="0.80" />
+            <input type="range" id="prob-slider" step="0.01" />
           </div>
         </div>
 
@@ -882,36 +878,36 @@
           <tbody>
             <tr>
               <td>ROC-AUC (Out-of-Fold)</td>
-              <td id="m-auc-oof">0.750</td>
+              <td id="m-auc-oof">—</td>
             </tr>
             <tr>
               <td>ROC-AUC Médio (5 Folds Espaciais)</td>
-              <td id="m-auc-cv">0.766</td>
+              <td id="m-auc-cv">—</td>
             </tr>
             <tr>
               <td>Average Precision (OOF)</td>
-              <td id="m-ap">0.770</td>
+              <td id="m-ap">—</td>
             </tr>
             <tr>
-              <td>Precisão / Recall (Corte 0,60)</td>
-              <td id="m-prec-rec">0.797 / 0.530</td>
+              <td>Precisão / Recall (<span class="lbl-corte">Corte</span>)</td>
+              <td id="m-prec-rec">—</td>
             </tr>
             <tr>
-              <td>F1-Score / Acurácia (Corte 0,60)</td>
-              <td id="m-f1-acc">0.637 / 0.698</td>
+              <td>F1-Score / Acurácia (<span class="lbl-corte">Corte</span>)</td>
+              <td id="m-f1-acc">—</td>
             </tr>
             <tr>
               <td>HAND Mediano (Inundação vs. Seco)</td>
-              <td id="m-hand-med">1,60 m vs. 10,37 m</td>
+              <td id="m-hand-med">—</td>
             </tr>
           </tbody>
         </table>
 
         <div class="cm-grid">
-          <div class="cm-cell"><span>Verdadeiro Negativo (VN)</span><strong id="cm-vn">173</strong></div>
-          <div class="cm-cell"><span>Falso Positivo (FP)</span><strong id="cm-fp">27</strong></div>
-          <div class="cm-cell"><span>Falso Negativo (FN)</span><strong id="cm-fn">94</strong></div>
-          <div class="cm-cell"><span>Verdadeiro Positivo (VP)</span><strong id="cm-vp">106</strong></div>
+          <div class="cm-cell"><span>Verdadeiro Negativo (VN)</span><strong id="cm-vn">—</strong></div>
+          <div class="cm-cell"><span>Falso Positivo (FP)</span><strong id="cm-fp">—</strong></div>
+          <div class="cm-cell"><span>Falso Negativo (FN)</span><strong id="cm-fn">—</strong></div>
+          <div class="cm-cell"><span>Verdadeiro Positivo (VP)</span><strong id="cm-vp">—</strong></div>
         </div>
       </div>
 
@@ -921,7 +917,7 @@
         </div>
         <div class="bar-list" id="importance-bars"></div>
         <div class="sampling-note">
-          Amostragem balanceada de <strong>400 pontos</strong>: 200 sorteados proporcionalmente à área das manchas registradas e 200 pseudo-ausências filtradas por HAND semelhante e dispersas espacialmente via KMeans.
+          <span id="sampling-text">—</span>
         </div>
       </div>
     </section>
@@ -984,43 +980,6 @@
   ></script>
 
   <script>
-    const FALLBACK_RESUMO = {
-      aviso_metodologico:
-        "Mapa indicativo de suscetibilidade relativa baseado em relevo e cobertura do solo (HAND, elevação, declividade e MapBiomas). Não garante ocorrência de inundação nem substitui modelagem hidrodinâmica ou sistemas de drenagem.",
-      limiares: { baixa: [0.6, 0.7], media: [0.7, 0.8], alta: [0.8, 1.0] },
-      area_urbana_total_km2: 144.31,
-      zonas: {
-        baixa: { area_km2: 10.269, pct_area_urbana: 7.11 },
-        media: { area_km2: 2.388, pct_area_urbana: 1.65 },
-        alta: { area_km2: 3.746, pct_area_urbana: 2.6 },
-      },
-      desempenho_modelo: {
-        roc_auc_oof: 0.75,
-        roc_auc_cv_media: 0.766,
-        average_precision_oof: 0.77,
-        precision_limiar_baixa: 0.797,
-        recall_limiar_baixa: 0.53,
-        f1_limiar_baixa: 0.637,
-        acuracia_limiar_baixa: 0.698,
-        matriz_confusao: { vn: 173, fp: 27, fn: 94, vp: 106 },
-        importancia_variaveis_pct: {
-          hand: 43.5,
-          elevation: 36.1,
-          slope: 18.5,
-          mb_2: 1.1,
-          mb_3: 0.6,
-          mb_1: 0.3,
-        },
-      },
-      amostras: {
-        total: 400,
-        inundacao: 200,
-        nao_inundacao: 200,
-        hand_mediana_inundacao_m: 1.6,
-        hand_mediana_nao_inundacao_m: 10.37,
-      },
-    };
-
     const LABELS_VARIAVEIS = {
       hand: "HAND (Altura acima da drenagem)",
       elevation: "Elevação (Copernicus 30 m)",
@@ -1028,13 +987,17 @@
       mb_1: "MapBiomas — Vegetação Natural (florestas, campos e áreas úmidas)",
       mb_2: "MapBiomas — Agropecuária e Silvicultura (pastagens e lavouras)",
       mb_3: "MapBiomas — Infraestrutura Urbana (área urbanizada)",
+      mb_4: "MapBiomas — Corpos d'água (rios, lagos e aquicultura)",
+      mb_5: "MapBiomas — Outras Áreas Não Vegetadas (solo exposto e mineração)",
     };
 
-    // Inicia focado na suscetibilidade alta (>= 0.80)
+    // Limiares e demais números vêm de ../saida_modelo/resumo_suscetibilidade.json
+    const RESUMO_URL = "../saida_modelo/resumo_suscetibilidade.json";
     const state = {
       filterType: "zone",
       selectedZone: "alta",
-      minProb: 0.80,
+      limiares: null,
+      minProb: null,
       geoData: null,
       urbanBounds: null,
       selectedLayer: null,
@@ -1070,9 +1033,9 @@
       const div = L.DomUtil.create("div", "leaflet-legend");
       div.innerHTML = `
         <div class="leaflet-legend-title">Suscetibilidade Relativa</div>
-        <div class="legend-item"><span class="swatch" style="background:#dc2626"></span> Alta (&ge; 0,80) — Foco</div>
-        <div class="legend-item"><span class="swatch" style="background:#ea580c"></span> Média (0,70 – 0,80)</div>
-        <div class="legend-item"><span class="swatch" style="background:#eab308"></span> Baixa (0,60 – 0,70)</div>
+        <div class="legend-item"><span class="swatch" style="background:#dc2626"></span> <span id="lg-alta">Alta</span> — Foco</div>
+        <div class="legend-item"><span class="swatch" style="background:#ea580c"></span> <span id="lg-media">Média</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#eab308"></span> <span id="lg-baixa">Baixa</span></div>
         <div class="legend-item"><span class="swatch" style="background:transparent;border:1.5px solid #0f3d68"></span> Limite Urbano (IBGE)</div>
       `;
       return div;
@@ -1080,19 +1043,22 @@
     legend.addTo(map);
 
     function getZoneKey(prob) {
-      if (prob >= 0.80) return "alta";
-      if (prob >= 0.70) return "media";
+      const l = state.limiares;
+      if (prob >= l.alta[0]) return "alta";
+      if (prob >= l.media[0]) return "media";
       return "baixa";
     }
 
     function getZoneMeta(prob) {
-      if (prob >= 0.80) {
-        return { nome: "Alta", color: "#dc2626", fillOpacity: 0.72, weight: 1.4 };
-      }
-      if (prob >= 0.70) {
-        return { nome: "Média", color: "#ea580c", fillOpacity: 0.62, weight: 1.1 };
-      }
+      const key = getZoneKey(prob);
+      if (key === "alta") return { nome: "Alta", color: "#dc2626", fillOpacity: 0.72, weight: 1.4 };
+      if (key === "media") return { nome: "Média", color: "#ea580c", fillOpacity: 0.62, weight: 1.1 };
       return { nome: "Baixa", color: "#eab308", fillOpacity: 0.55, weight: 0.9 };
+    }
+
+    // Formata faixa de limiar: [0.6, 0.7] -> "0,60–0,70"
+    function fmtFaixa(par) {
+      return `${formatBr(par[0], 2)}–${formatBr(par[1], 2)}`;
     }
 
     function formatBr(num, dec = 2) {
@@ -1208,16 +1174,44 @@
     }
 
     function populateSummary(resumo) {
-      const areaUrb = resumo.area_urbana_total_km2 || 144.31;
-      const zAlta = resumo.zonas?.alta || { area_km2: 3.746, pct_area_urbana: 2.6 };
-      const zMedia = resumo.zonas?.media || { area_km2: 2.388, pct_area_urbana: 1.65 };
-      const zBaixa = resumo.zonas?.baixa || { area_km2: 10.269, pct_area_urbana: 7.11 };
-      const dm = resumo.desempenho_modelo || {};
-      const am = resumo.amostras || {};
-      const cm = dm.matriz_confusao || { vn: 173, fp: 27, fn: 94, vp: 106 };
+      const areaUrb = resumo.area_urbana_total_km2;
+      const zAlta = resumo.zonas.alta;
+      const zMedia = resumo.zonas.media;
+      const zBaixa = resumo.zonas.baixa;
+      const lim = resumo.limiares;
+      const dm = resumo.desempenho_modelo;
+      const am = resumo.amostras;
+      const cm = dm.matriz_confusao;
+
+      // Limiares dinâmicos (botões, legenda, rótulos, slider)
+      state.limiares = lim;
+      const txtAlta = `Alta (≥ ${formatBr(lim.alta[0], 2)})`;
+      const txtMedia = `Média (${fmtFaixa(lim.media)})`;
+      const txtBaixa = `Baixa (${fmtFaixa(lim.baixa)})`;
+
+      document.getElementById("hero-alta-cut").textContent = `P ≥ ${formatBr(lim.alta[0], 2)}`;
+      document.getElementById("lbl-media").textContent = txtMedia;
+      document.getElementById("lbl-baixa").textContent = txtBaixa;
+      document.getElementById("lg-alta").textContent = txtAlta;
+      document.getElementById("lg-media").textContent = txtMedia;
+      document.getElementById("lg-baixa").textContent = txtBaixa;
+      document.querySelector('.preset-btn[data-zone="alta"]').textContent = txtAlta;
+      document.querySelector('.preset-btn[data-zone="media"]').textContent = txtMedia;
+      document.querySelector('.preset-btn[data-zone="baixa"]').textContent = txtBaixa;
+      document.querySelectorAll(".lbl-corte").forEach((el) => {
+        el.textContent = `Corte ${formatBr(lim.baixa[0], 2)}`;
+      });
+
+      slider.min = lim.baixa[0];
+      slider.max = lim.alta[0];
+      state.minProb = lim.alta[0];
+      slider.value = state.minProb;
+      sliderVal.textContent = `≥ ${formatBr(state.minProb, 2)}`;
 
       document.getElementById("txt-aviso").textContent = resumo.aviso_metodologico;
       document.getElementById("hdr-area-urbana").textContent = `${formatBr(areaUrb, 2)} km²`;
+      document.getElementById("sampling-text").innerHTML =
+        `Amostragem balanceada de <strong>${am.total} pontos</strong>: ${am.inundacao} sorteados proporcionalmente à área das manchas registradas e ${am.nao_inundacao} pseudo-ausências filtradas por HAND semelhante e dispersas espacialmente via KMeans.`;
 
       document.getElementById("kpi-alta-area").textContent = `${formatBr(zAlta.area_km2, 2)} km²`;
       document.getElementById("kpi-alta-sub").textContent =
@@ -1267,13 +1261,21 @@
     }
 
     async function initData() {
+      const alertEl = document.getElementById("map-alert");
       try {
-        const res = await fetch("../saida_modelo/resumo_suscetibilidade.json");
+        const res = await fetch(RESUMO_URL);
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        populateSummary(data);
-      } catch {
-        populateSummary(FALLBACK_RESUMO);
+        populateSummary(await res.json());
+      } catch (err) {
+        alertEl.style.display = "block";
+        alertEl.innerHTML = `
+          <strong>Resumo não carregado:</strong> não foi possível ler <span class="mono">${RESUMO_URL}</span>
+          (${err.message}). Abra este painel via servidor local na raiz do projeto
+          (<span class="mono">uv run python -m http.server 8000</span> e acesse <span class="mono">http://localhost:8000/doc/index.html</span>)
+          após rodar <span class="mono">src/prediction_pipeline.py</span>.
+        `;
+        document.getElementById("map-counter").textContent = "Resumo indisponível";
+        return;
       }
 
       try {
@@ -1307,7 +1309,6 @@
         state.geoData = suscJson;
         renderGeoJson();
       } catch (err) {
-        const alertEl = document.getElementById("map-alert");
         alertEl.style.display = "block";
         alertEl.innerHTML = `
           <strong>Camadas GeoJSON não carregadas:</strong> abra este painel via servidor local na raiz do projeto
@@ -1328,12 +1329,10 @@
         state.filterType = "zone";
         state.selectedZone = zone;
 
-        if (zone === "alta") state.minProb = 0.80;
-        else if (zone === "media") state.minProb = 0.70;
-        else state.minProb = 0.60;
+        state.minProb = state.limiares[zone][0];
 
-        slider.value = state.minProb.toFixed(2);
-        sliderVal.textContent = state.minProb.toFixed(2);
+        slider.value = state.minProb;
+        sliderVal.textContent = `≥ ${formatBr(state.minProb, 2)}`;
 
         presetBtns.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
@@ -1344,7 +1343,7 @@
     slider.addEventListener("input", () => {
       state.filterType = "slider";
       state.minProb = parseFloat(slider.value);
-      sliderVal.textContent = `≥ ${state.minProb.toFixed(2)}`;
+      sliderVal.textContent = `≥ ${formatBr(state.minProb, 2)}`;
       presetBtns.forEach((b) => b.classList.remove("active"));
       renderGeoJson();
     });
