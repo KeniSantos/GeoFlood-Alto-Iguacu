@@ -1,0 +1,64 @@
+{
+  "aviso_metodologico": "Mapa indicativo de suscetibilidade relativa baseado em relevo e cobertura do solo (HAND, elevação, declividade e MapBiomas). Não garante ocorrência de inundação nem substitui modelagem hidrodinâmica ou sistemas de drenagem.",
+  "limiares": {
+    "baixa": [
+      0.6,
+      0.7
+    ],
+    "media": [
+      0.7,
+      0.8
+    ],
+    "alta": [
+      0.8,
+      1.0
+    ]
+  },
+  "area_urbana_total_km2": 144.31,
+  "zonas": {
+    "baixa": {
+      "area_km2": 10.269,
+      "pct_area_urbana": 7.11
+    },
+    "media": {
+      "area_km2": 2.388,
+      "pct_area_urbana": 1.65
+    },
+    "alta": {
+      "area_km2": 3.746,
+      "pct_area_urbana": 2.6
+    }
+  },
+  "desempenho_modelo": {
+    "roc_auc_oof": 0.75,
+    "roc_auc_cv_media": 0.766,
+    "average_precision_oof": 0.77,
+    "precision_limiar_baixa": 0.797,
+    "recall_limiar_baixa": 0.53,
+    "f1_limiar_baixa": 0.637,
+    "acuracia_limiar_baixa": 0.698,
+    "matriz_confusao": {
+      "vn": 173,
+      "fp": 27,
+      "fn": 94,
+      "vp": 106
+    },
+    "importancia_variaveis_pct": {
+      "hand": 43.5,
+      "elevation": 36.1,
+      "slope": 18.5,
+      "mb_2": 1.1,
+      "mb_3": 0.6,
+      "mb_1": 0.3,
+      "mb_4": 0.0,
+      "mb_5": 0.0
+    }
+  },
+  "amostras": {
+    "total": 400,
+    "inundacao": 200,
+    "nao_inundacao": 200,
+    "hand_mediana_inundacao_m": 1.6,
+    "hand_mediana_nao_inundacao_m": 10.37
+  }
+}
