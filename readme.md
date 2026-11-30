@@ -46,7 +46,7 @@ Pipeline em Python para o desenvolvimento de um modelo preditivo de suscetibilid
    ```bash
    uv run python src/load_server.py
    ```
-   Acesse `http://localhost:8000/doc/index.html` no navegador.
+   Acesse `http://127.0.0.1:5500/` no navegador.
 
 ## Reprodutibilidade e Saídas (`saida_modelo/`)
 
