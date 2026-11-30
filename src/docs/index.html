@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capstone 2026 — Suscetibilidade a Inundações | Palmital & Alto Iguaçu</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --brand: #0f3d68;
+      --brand-accent: #0284c7;
+
+      --alta: #dc2626;
+      --alta-bg: #fef2f2;
+      --alta-border: #fecaca;
+
+      --media: #ea580c;
+      --media-bg: #fff7ed;
+      --media-border: #fed7aa;
+
+      --baixa: #eab308;
+      --baixa-bg: #fefce8;
+      --baixa-border: #fef08a;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    /* Cabeçalho institucional */
+    .topbar {
+      background: linear-gradient(135deg, #0b2545 0%, #133c6e 60%, #1d5b9c 100%);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .capstone-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .topbar h1 {
+      font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .topbar-sub {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .topbar-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+    }
+
+    .meta-pill span {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-pill strong {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    /* Container principal */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px 28px 56px;
+    }
+
+    /* Faixa de aviso metodológico */
+    .disclaimer-bar {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .disclaimer-bar strong {
+      color: #92400e;
+      white-space: nowrap;
+    }
+
+    /* Grid principal: Mapa grande à esquerda + Controles/KPIs à direita */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Card do Mapa */
+    .map-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 700px;
+    }
+
+    .map-toolbar {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .map-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--alta);
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.16);
+    }
+
+    .map-title-group h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .map-status {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .map-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-sm.active {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    #map {
+      flex: 1;
+      width: 100%;
+      min-height: 640px;
+      z-index: 1;
+    }
+
+    .map-alert {
+      display: none;
+      padding: 12px 16px;
+      background: #fef2f2;
+      border-top: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.82rem;
+    }
+
+    /* Painel lateral */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    /* Destaque Suscetibilidade Alta */
+    .hero-alta {
+      background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+      border: 1px solid var(--alta-border);
+      border-left: 5px solid var(--alta);
+    }
+
+    .hero-alta-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-alta-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--alta);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-alta-cut {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #991b1b;
+      background: var(--alta-bg);
+      border: 1px solid var(--alta-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .hero-alta-value {
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.03em;
+      margin: 6px 0 2px;
+      line-height: 1.1;
+    }
+
+    .hero-alta-sub {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    /* Mini grid de outras zonas */
+    .zones-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .zone-mini {
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .zone-mini.media {
+      background: var(--media-bg);
+      border-color: var(--media-border);
+    }
+
+    .zone-mini.baixa {
+      background: var(--baixa-bg);
+      border-color: var(--baixa-border);
+    }
+
+    .zone-mini-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .zone-mini-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 3px;
+    }
+
+    .zone-mini-pct {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Controles de filtro por zona */
+    .preset-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--brand-accent);
+      color: var(--text);
+    }
+
+    .preset-btn.active[data-zone="alta"] {
+      background: var(--alta);
+      border-color: var(--alta);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+    }
+
+    .preset-btn.active[data-zone="media"] {
+      background: var(--media);
+      border-color: var(--media);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
+    }
+
+    .preset-btn.active[data-zone="baixa"] {
+      background: #ca8a04;
+      border-color: #ca8a04;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(202, 138, 4, 0.25);
+    }
+
+    .control-block {
+      margin-top: 12px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .control-label span.badge-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 5px;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--alta);
+      cursor: pointer;
+    }
+
+    /* Inspetor de polígono selecionado */
+    .inspector-box {
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .inspector-item span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .inspector-item strong {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    /* Seção inferior: Métricas e Importância lado a lado em 2 colunas amplas */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .kpi-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kpi-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .kpi-table td:last-child {
+      text-align: right;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Matriz de confusão */
+    .cm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .cm-cell {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+
+    .cm-cell strong {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1rem;
+    }
+
+    /* Barras de importância */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .bar-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--brand-accent));
+      border-radius: 999px;
+    }
+
+    .sampling-note {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      border-left: 3px solid var(--brand-accent);
+    }
+
+    /* Seção de Limitações em largura total (empilhada) */
+    .limits-section {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .limits-section .card-header {
+      margin-bottom: 16px;
+    }
+
+    .limits-section .card-title {
+      font-size: 0.92rem;
+    }
+
+    .limits-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .limits-list li {
+      padding: 12px 16px 12px 34px;
+      position: relative;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .limits-list li::before {
+      content: "•";
+      position: absolute;
+      left: 15px;
+      top: 10px;
+      color: var(--alta);
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .limits-list li strong {
+      color: var(--text);
+    }
+
+    /* Referências em largura total */
+    .refs-section {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .refs-section h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .refs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .refs-list a {
+      color: var(--brand-accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .refs-list a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Legenda dentro do Leaflet */
+    .leaflet-legend {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(4px);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      font-size: 0.78rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .leaflet-legend-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="capstone-kicker">
+          Submissão de Proposta de Projeto Final (Capstone) • Space Tech Bootcamp 2026 — Future Tech Leaders Brasil / AEB / UNDP
+        </div>
+        <h1>Modelagem Preditiva de Suscetibilidade a Inundações</h1>
+        <p class="topbar-sub">
+          Sub-bacia do Rio Palmital e Calha do Alto Iguaçu — Foco Urbano em Pinhais, Leste de Curitiba e Colombo (PR)
+        </p>
+      </div>
+      <div class="topbar-badges">
+        <div class="meta-pill">
+          <span>Área Urbana Avaliada</span>
+          <strong id="hdr-area-urbana">144,31 km²</strong>
+        </div>
+        <div class="meta-pill">
+          <span>Modelo & Validação</span>
+          <strong>Random Forest • GroupKFold</strong>
+        </div>
+        <div class="meta-pill">
+          <span>Resolução Base</span>
+          <strong>30 m (Copernicus & MapBiomas)</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer-bar">
+      <strong>Nota Metodológica:</strong>
+      <span id="txt-aviso">
+        Mapa indicativo de suscetibilidade relativa baseado em relevo e cobertura do solo (HAND, elevação, declividade e MapBiomas). Não garante ocorrência de inundação nem substitui modelagem hidrodinâmica ou análise da rede de drenagem.
+      </span>
+    </div>
+
+    <section class="workspace">
+      <!-- Mapa Principal -->
+      <div class="map-shell">
+        <div class="map-toolbar">
+          <div class="map-title-group">
+            <span class="live-dot"></span>
+            <h2>Mapa Interativo de Suscetibilidade Urbana</h2>
+            <span class="map-status" id="map-counter">Carregando camadas...</span>
+          </div>
+          <div class="map-actions">
+            <button type="button" class="btn-sm active" id="btn-base-osm">Mapa Urbano</button>
+            <button type="button" class="btn-sm" id="btn-base-sat">Satélite</button>
+            <button type="button" class="btn-sm" id="btn-reset-zoom">Enquadrar Área</button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <div class="map-alert" id="map-alert"></div>
+      </div>
+
+      <!-- Painel Lateral de Controle e Destaque -->
+      <aside class="sidebar">
+        <!-- Card Principal: Foco Suscetibilidade Alta -->
+        <div class="card hero-alta">
+          <div class="hero-alta-top">
+            <span class="hero-alta-label">Foco Crítico • Suscetibilidade Alta</span>
+            <span class="hero-alta-cut mono">P &ge; 0,80</span>
+          </div>
+          <div class="hero-alta-value" id="kpi-alta-area">3,75 km²</div>
+          <div class="hero-alta-sub" id="kpi-alta-sub">
+            2,60% da área urbana mapeada (144,31 km²)
+          </div>
+
+          <div class="zones-row">
+            <div class="zone-mini media">
+              <div class="zone-mini-head">
+                <span class="swatch" style="background: var(--media);"></span>
+                Média (0,70–0,80)
+              </div>
+              <div class="zone-mini-val" id="kpi-media-area">2,39 km²</div>
+              <div class="zone-mini-pct" id="kpi-media-pct">1,65% da área urbana</div>
+            </div>
+            <div class="zone-mini baixa">
+              <div class="zone-mini-head">
+                <span class="swatch" style="background: var(--baixa);"></span>
+                Baixa (0,60–0,70)
+              </div>
+              <div class="zone-mini-val" id="kpi-baixa-area">10,27 km²</div>
+              <div class="zone-mini-pct" id="kpi-baixa-pct">7,11% da área urbana</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card de Filtros Dinâmicos -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Filtro por Classe de Suscetibilidade</span>
+          </div>
+
+          <div class="preset-group">
+            <button type="button" class="preset-btn" data-zone="baixa">Baixa (0,60–0,70)</button>
+            <button type="button" class="preset-btn" data-zone="media">Média (0,70–0,80)</button>
+            <button type="button" class="preset-btn active" data-zone="alta">Alta (&ge;0,80)</button>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span>Corte Mínimo Contínuo</span>
+              <span class="badge-val" id="slider-val">0.80</span>
+            </div>
+            <input type="range" id="prob-slider" min="0.60" max="0.80" step="0.01" value="0.80" />
+          </div>
+        </div>
+
+        <!-- Inspetor de Polígono -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Inspeção da Mancha Selecionada</span>
+          </div>
+          <div class="inspector-box" id="inspector-content">
+            Clique em qualquer polígono destacado no mapa para inspecionar sua classe, probabilidade média/máxima e área estimada.
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Métricas e Peso das Variáveis em 2 colunas amplas -->
+    <section class="metrics-grid">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Validação Espacial (GroupKFold)</span>
+        </div>
+        <table class="kpi-table">
+          <tbody>
+            <tr>
+              <td>ROC-AUC (Out-of-Fold)</td>
+              <td id="m-auc-oof">0.750</td>
+            </tr>
+            <tr>
+              <td>ROC-AUC Médio (5 Folds Espaciais)</td>
+              <td id="m-auc-cv">0.766</td>
+            </tr>
+            <tr>
+              <td>Average Precision (OOF)</td>
+              <td id="m-ap">0.770</td>
+            </tr>
+            <tr>
+              <td>Precisão / Recall (Corte 0,60)</td>
+              <td id="m-prec-rec">0.797 / 0.530</td>
+            </tr>
+            <tr>
+              <td>F1-Score / Acurácia (Corte 0,60)</td>
+              <td id="m-f1-acc">0.637 / 0.698</td>
+            </tr>
+            <tr>
+              <td>HAND Mediano (Inundação vs. Seco)</td>
+              <td id="m-hand-med">1,60 m vs. 10,37 m</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="cm-grid">
+          <div class="cm-cell"><span>Verdadeiro Negativo (VN)</span><strong id="cm-vn">173</strong></div>
+          <div class="cm-cell"><span>Falso Positivo (FP)</span><strong id="cm-fp">27</strong></div>
+          <div class="cm-cell"><span>Falso Negativo (FN)</span><strong id="cm-fn">94</strong></div>
+          <div class="cm-cell"><span>Verdadeiro Positivo (VP)</span><strong id="cm-vp">106</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Peso das Variáveis no Random Forest</span>
+        </div>
+        <div class="bar-list" id="importance-bars"></div>
+        <div class="sampling-note">
+          Amostragem balanceada de <strong>400 pontos</strong>: 200 sorteados proporcionalmente à área das manchas registradas e 200 pseudo-ausências filtradas por HAND semelhante e dispersas espacialmente via KMeans.
+        </div>
+      </div>
+    </section>
+
+    <!-- Limitações Metodológicas em bloco amplo e empilhado -->
+    <section class="limits-section">
+      <div class="card-header">
+        <span class="card-title">Escopo e Limitações Metodológicas</span>
+      </div>
+      <ul class="limits-list">
+        <li>
+          <strong>Base histórica limitada:</strong> há escassez de registros oficiais georreferenciados na região, sendo necessário complementar a base por meio de cruzamento manual com notícias, imagens de redes sociais e o inventário técnico do PMRR de Colombo.
+        </li>
+        <li>
+          <strong>Pseudo-ausências (sem certeza de ausência):</strong> as amostras de não inundação foram sorteadas na área urbana remanescente fora das manchas mapeadas; portanto, representam ausência de registro na base atual, e não garantia absoluta de que o local nunca alagou.
+        </li>
+        <li>
+          <strong>Recorte estritamente urbano (IBGE 1:250.000):</strong> áreas de floresta e vegetação densa foram removidas da análise, pois sua inclusão distorcia a assinatura espectral e topográfica da cidade e fazia o modelo superestimar a mancha urbana inteira como alagável.
+        </li>
+        <li>
+          <strong>Variáveis descartadas por viés de escala:</strong> a precipitação ERA5-Land (resolução de ~9 km) mostrou-se homogênea demais para diferenciar bairros e deixou o modelo pouco seletivo; já a distância até rios (OSM) enviesava a predição ao classificar quase toda a calha fluvial como suscetível.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Referências e Créditos -->
+    <section class="refs-section">
+      <h3>Fontes de Dados e Referências Técnicas</h3>
+      <ul class="refs-list">
+        <li>
+          <strong>AMARAL, F.; PIROLI, E. L.; SANTOS, V. C.</strong> Flood susceptibility mapping using Random Forest and Support Vector Machine models with different kernel types. <em>Revista do Departamento de Geografia (USP)</em>, v. 44, e213348, 2024.
+          <a href="https://revistas.usp.br/rdg/en/article/view/213348" target="_blank" rel="noopener">Acessar artigo</a>
+        </li>
+        <li>
+          <strong>UFPR / LAGEAMB / Prefeitura de Colombo.</strong> <em>Plano Municipal de Redução de Riscos (PMRR) — Relatório 01: Plano de Trabalho (Colombo sem Risco)</em>, jul. 2024.
+          <a href="https://prefeitura.colombo.pr.gov.br/wp-content/uploads/2024/08/Relatorio1_PMRR_PlanoTrabalho_Colombo_jul2024.pdf" target="_blank" rel="noopener">Acessar relatório</a>
+        </li>
+        <li>
+          <strong>Repositório Institucional UTFPR.</strong> Estudo de referência sobre suscetibilidade e dinâmica de inundações urbanas.
+          <a href="https://repositoriocopia.utfpr.edu.br/jspui/handle/1/1177" target="_blank" rel="noopener">Acessar registro</a>
+        </li>
+        <li>
+          <strong>Bases Geoespaciais:</strong> Copernicus DEM (30 m — elevação, declividade e HAND), MapBiomas Coleção (30 m — uso e cobertura do solo) e IBGE (malha urbana 1:250.000).
+        </li>
+        <li>
+          <strong>Reclassificação de Uso e Cobertura do Solo (MapBiomas):</strong> as classes originais foram agrupadas em cinco categorias funcionais para o modelo — <strong>Vegetação natural</strong> (formações florestais, savânicas, campestres, restingas e áreas úmidas/alagáveis), <strong>Agropecuária e silvicultura</strong> (pastagens, silvicultura, lavouras temporárias, lavouras perenes e mosaico de usos), <strong>Infraestrutura urbana</strong> (áreas urbanizadas), <strong>Corpos d'água</strong> (rios, lagos e aquicultura) e <strong>Outras áreas não vegetadas</strong> (superfícies expostas e mineração).
+        </li>
+      </ul>
+      <div class="footer-note">
+        <span>Pipeline reproduzível (<span class="mono">SEED = 42</span>) • Pós-processamento com filtro de mediana 5×5 e limpeza morfológica.</span>
+        <span>Desenvolvido com apoio técnico de Inteligência Artificial ao longo do projeto.</span>
+      </div>
+    </section>
+  </main>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    const FALLBACK_RESUMO = {
+      aviso_metodologico:
+        "Mapa indicativo de suscetibilidade relativa baseado em relevo e cobertura do solo (HAND, elevação, declividade e MapBiomas). Não garante ocorrência de inundação nem substitui modelagem hidrodinâmica ou sistemas de drenagem.",
+      limiares: { baixa: [0.6, 0.7], media: [0.7, 0.8], alta: [0.8, 1.0] },
+      area_urbana_total_km2: 144.31,
+      zonas: {
+        baixa: { area_km2: 10.269, pct_area_urbana: 7.11 },
+        media: { area_km2: 2.388, pct_area_urbana: 1.65 },
+        alta: { area_km2: 3.746, pct_area_urbana: 2.6 },
+      },
+      desempenho_modelo: {
+        roc_auc_oof: 0.75,
+        roc_auc_cv_media: 0.766,
+        average_precision_oof: 0.77,
+        precision_limiar_baixa: 0.797,
+        recall_limiar_baixa: 0.53,
+        f1_limiar_baixa: 0.637,
+        acuracia_limiar_baixa: 0.698,
+        matriz_confusao: { vn: 173, fp: 27, fn: 94, vp: 106 },
+        importancia_variaveis_pct: {
+          hand: 43.5,
+          elevation: 36.1,
+          slope: 18.5,
+          mb_2: 1.1,
+          mb_3: 0.6,
+          mb_1: 0.3,
+        },
+      },
+      amostras: {
+        total: 400,
+        inundacao: 200,
+        nao_inundacao: 200,
+        hand_mediana_inundacao_m: 1.6,
+        hand_mediana_nao_inundacao_m: 10.37,
+      },
+    };
+
+    const LABELS_VARIAVEIS = {
+      hand: "HAND (Altura acima da drenagem)",
+      elevation: "Elevação (Copernicus 30 m)",
+      slope: "Declividade (Slope)",
+      mb_1: "MapBiomas — Vegetação Natural (florestas, campos e áreas úmidas)",
+      mb_2: "MapBiomas — Agropecuária e Silvicultura (pastagens e lavouras)",
+      mb_3: "MapBiomas — Infraestrutura Urbana (área urbanizada)",
+    };
+
+    // Inicia focado na suscetibilidade alta (>= 0.80)
+    const state = {
+      filterType: "zone",
+      selectedZone: "alta",
+      minProb: 0.80,
+      geoData: null,
+      urbanBounds: null,
+      selectedLayer: null,
+    };
+
+    const map = L.map("map", {
+      center: [-25.42, -49.17],
+      zoom: 12,
+      preferCanvas: true,
+    });
+
+    const baseOsm = L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 19,
+      }
+    ).addTo(map);
+
+    const baseSat = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 19,
+      }
+    );
+
+    const urbanLayerGroup = L.layerGroup().addTo(map);
+    const suscepLayerGroup = L.layerGroup().addTo(map);
+
+    const legend = L.control({ position: "bottomleft" });
+    legend.onAdd = function () {
+      const div = L.DomUtil.create("div", "leaflet-legend");
+      div.innerHTML = `
+        <div class="leaflet-legend-title">Suscetibilidade Relativa</div>
+        <div class="legend-item"><span class="swatch" style="background:#dc2626"></span> Alta (&ge; 0,80) — Foco</div>
+        <div class="legend-item"><span class="swatch" style="background:#ea580c"></span> Média (0,70 – 0,80)</div>
+        <div class="legend-item"><span class="swatch" style="background:#eab308"></span> Baixa (0,60 – 0,70)</div>
+        <div class="legend-item"><span class="swatch" style="background:transparent;border:1.5px solid #0f3d68"></span> Limite Urbano (IBGE)</div>
+      `;
+      return div;
+    };
+    legend.addTo(map);
+
+    function getZoneKey(prob) {
+      if (prob >= 0.80) return "alta";
+      if (prob >= 0.70) return "media";
+      return "baixa";
+    }
+
+    function getZoneMeta(prob) {
+      if (prob >= 0.80) {
+        return { nome: "Alta", color: "#dc2626", fillOpacity: 0.72, weight: 1.4 };
+      }
+      if (prob >= 0.70) {
+        return { nome: "Média", color: "#ea580c", fillOpacity: 0.62, weight: 1.1 };
+      }
+      return { nome: "Baixa", color: "#eab308", fillOpacity: 0.55, weight: 0.9 };
+    }
+
+    function formatBr(num, dec = 2) {
+      return Number(num).toLocaleString("pt-BR", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec,
+      });
+    }
+
+    function updateInspector(props) {
+      const box = document.getElementById("inspector-content");
+      if (!props) {
+        box.innerHTML =
+          "Clique em qualquer polígono destacado no mapa para inspecionar sua classe, probabilidade média/máxima e área estimada.";
+        return;
+      }
+      const pVal = Number(props.prob_media ?? 0);
+      const z = getZoneMeta(pVal);
+      const areaHa = (Number(props.area_m2 || 0) / 10000).toFixed(2);
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:${z.color};font-size:0.92rem;">Suscetibilidade ${z.nome}</strong>
+          <span class="mono" style="font-size:0.76rem;color:var(--text-muted);">ID #${props.id ?? "-"}</span>
+        </div>
+        <div class="inspector-grid">
+          <div class="inspector-item">
+            <span>Prob. Média</span>
+            <strong class="mono">${formatBr(props.prob_media, 3)}</strong>
+          </div>
+          <div class="inspector-item">
+            <span>Prob. Máxima</span>
+            <strong class="mono">${formatBr(props.prob_max, 3)}</strong>
+          </div>
+          <div class="inspector-item">
+            <span>Área da Mancha</span>
+            <strong>${formatBr(props.area_m2, 0)} m² (${formatBr(areaHa, 2)} ha)</strong>
+          </div>
+          <div class="inspector-item">
+            <span>Classe</span>
+            <strong style="text-transform:capitalize;">${props.classe ?? z.nome}</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGeoJson() {
+      suscepLayerGroup.clearLayers();
+      state.selectedLayer = null;
+
+      if (!state.geoData || !Array.isArray(state.geoData.features)) return;
+
+      const filteredFeatures = state.geoData.features.filter((f) => {
+        const val = Number(f.properties?.prob_media ?? 0);
+        if (state.filterType === "zone") {
+          const zKey = f.properties?.classe || getZoneKey(val);
+          return zKey === state.selectedZone;
+        }
+        return val >= state.minProb;
+      });
+
+      const layer = L.geoJSON(
+        { type: "FeatureCollection", features: filteredFeatures },
+        {
+          style: (feature) => {
+            const val = Number(feature.properties?.prob_media ?? 0);
+            const z = getZoneMeta(val);
+            return {
+              color: z.color,
+              weight: z.weight,
+              fillColor: z.color,
+              fillOpacity: z.fillOpacity,
+            };
+          },
+          onEachFeature: (feature, lyr) => {
+            const p = feature.properties || {};
+            const val = Number(p.prob_media ?? 0);
+            const z = getZoneMeta(val);
+
+            lyr.bindTooltip(
+              `<strong>${z.nome}</strong> • Média: ${formatBr(p.prob_media, 3)} | Máx: ${formatBr(p.prob_max, 3)}`,
+              { sticky: true }
+            );
+
+            lyr.on("click", (e) => {
+              L.DomEvent.stopPropagation(e);
+              if (state.selectedLayer) {
+                layer.resetStyle(state.selectedLayer);
+              }
+              state.selectedLayer = lyr;
+              lyr.setStyle({
+                color: "#0f172a",
+                weight: 2.6,
+                fillOpacity: 0.85,
+              });
+              lyr.bringToFront();
+              updateInspector(p);
+            });
+          },
+        }
+      );
+
+      layer.addTo(suscepLayerGroup);
+
+      const totalAreaM2 = filteredFeatures.reduce(
+        (acc, f) => acc + Number(f.properties?.area_m2 || 0),
+        0
+      );
+      const totalKm2 = totalAreaM2 / 1e6;
+
+      document.getElementById("map-counter").textContent =
+        `${filteredFeatures.length} manchas (${formatBr(totalKm2, 2)} km²)`;
+    }
+
+    function populateSummary(resumo) {
+      const areaUrb = resumo.area_urbana_total_km2 || 144.31;
+      const zAlta = resumo.zonas?.alta || { area_km2: 3.746, pct_area_urbana: 2.6 };
+      const zMedia = resumo.zonas?.media || { area_km2: 2.388, pct_area_urbana: 1.65 };
+      const zBaixa = resumo.zonas?.baixa || { area_km2: 10.269, pct_area_urbana: 7.11 };
+      const dm = resumo.desempenho_modelo || {};
+      const am = resumo.amostras || {};
+      const cm = dm.matriz_confusao || { vn: 173, fp: 27, fn: 94, vp: 106 };
+
+      document.getElementById("txt-aviso").textContent = resumo.aviso_metodologico;
+      document.getElementById("hdr-area-urbana").textContent = `${formatBr(areaUrb, 2)} km²`;
+
+      document.getElementById("kpi-alta-area").textContent = `${formatBr(zAlta.area_km2, 2)} km²`;
+      document.getElementById("kpi-alta-sub").textContent =
+        `${formatBr(zAlta.pct_area_urbana, 2)}% da área urbana mapeada (${formatBr(areaUrb, 2)} km²)`;
+
+      document.getElementById("kpi-media-area").textContent = `${formatBr(zMedia.area_km2, 2)} km²`;
+      document.getElementById("kpi-media-pct").textContent = `${formatBr(zMedia.pct_area_urbana, 2)}% da área urbana`;
+
+      document.getElementById("kpi-baixa-area").textContent = `${formatBr(zBaixa.area_km2, 2)} km²`;
+      document.getElementById("kpi-baixa-pct").textContent = `${formatBr(zBaixa.pct_area_urbana, 2)}% da área urbana`;
+
+      document.getElementById("m-auc-oof").textContent = formatBr(dm.roc_auc_oof, 3);
+      document.getElementById("m-auc-cv").textContent = formatBr(dm.roc_auc_cv_media, 3);
+      document.getElementById("m-ap").textContent = formatBr(dm.average_precision_oof, 3);
+      document.getElementById("m-prec-rec").textContent =
+        `${formatBr(dm.precision_limiar_baixa, 3)} / ${formatBr(dm.recall_limiar_baixa, 3)}`;
+      document.getElementById("m-f1-acc").textContent =
+        `${formatBr(dm.f1_limiar_baixa, 3)} / ${formatBr(dm.acuracia_limiar_baixa, 3)}`;
+      document.getElementById("m-hand-med").textContent =
+        `${formatBr(am.hand_mediana_inundacao_m, 2)} m vs. ${formatBr(am.hand_mediana_nao_inundacao_m, 2)} m`;
+
+      document.getElementById("cm-vn").textContent = cm.vn;
+      document.getElementById("cm-fp").textContent = cm.fp;
+      document.getElementById("cm-fn").textContent = cm.fn;
+      document.getElementById("cm-vp").textContent = cm.vp;
+
+      const barsContainer = document.getElementById("importance-bars");
+      barsContainer.innerHTML = "";
+      const imp = dm.importancia_variaveis_pct || {};
+      const entries = Object.entries(imp).filter(([, v]) => Number(v) > 0);
+
+      entries.forEach(([key, val]) => {
+        const label = LABELS_VARIAVEIS[key] || key;
+        const pct = Number(val);
+        const row = document.createElement("div");
+        row.innerHTML = `
+          <div class="bar-row-top">
+            <span>${label}</span>
+            <span class="mono">${formatBr(pct, 1)}%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${Math.min(100, pct)}%;"></div>
+          </div>
+        `;
+        barsContainer.appendChild(row);
+      });
+    }
+
+    async function initData() {
+      try {
+        const res = await fetch("../saida_modelo/resumo_suscetibilidade.json");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        populateSummary(data);
+      } catch {
+        populateSummary(FALLBACK_RESUMO);
+      }
+
+      try {
+        const [urbRes, suscRes] = await Promise.all([
+          fetch("../saida_modelo/area_urbana.geojson"),
+          fetch("../saida_modelo/susceptibilidade_urbana.geojson"),
+        ]);
+
+        if (!urbRes.ok || !suscRes.ok) {
+          throw new Error("Não foi possível carregar os arquivos GeoJSON em ../saida_modelo/.");
+        }
+
+        const urbJson = await urbRes.json();
+        const suscJson = await suscRes.json();
+
+        const urbLayer = L.geoJSON(urbJson, {
+          style: {
+            color: "#0f3d68",
+            weight: 2,
+            fillColor: "#0284c7",
+            fillOpacity: 0.04,
+            dashArray: "5, 5",
+          },
+        }).addTo(urbanLayerGroup);
+
+        state.urbanBounds = urbLayer.getBounds();
+        if (state.urbanBounds.isValid()) {
+          map.fitBounds(state.urbanBounds, { padding: [24, 24] });
+        }
+
+        state.geoData = suscJson;
+        renderGeoJson();
+      } catch (err) {
+        const alertEl = document.getElementById("map-alert");
+        alertEl.style.display = "block";
+        alertEl.innerHTML = `
+          <strong>Camadas GeoJSON não carregadas:</strong> abra este painel via servidor local na raiz do projeto
+          (<span class="mono">uv run python -m http.server 8000</span> e acesse <span class="mono">http://localhost:8000/doc/index.html</span>)
+          após rodar <span class="mono">src/prediction_pipeline.py</span>.
+        `;
+        document.getElementById("map-counter").textContent = "Aguardando servidor local";
+      }
+    }
+
+    const slider = document.getElementById("prob-slider");
+    const sliderVal = document.getElementById("slider-val");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const zone = btn.dataset.zone;
+        state.filterType = "zone";
+        state.selectedZone = zone;
+
+        if (zone === "alta") state.minProb = 0.80;
+        else if (zone === "media") state.minProb = 0.70;
+        else state.minProb = 0.60;
+
+        slider.value = state.minProb.toFixed(2);
+        sliderVal.textContent = state.minProb.toFixed(2);
+
+        presetBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderGeoJson();
+      });
+    });
+
+    slider.addEventListener("input", () => {
+      state.filterType = "slider";
+      state.minProb = parseFloat(slider.value);
+      sliderVal.textContent = `≥ ${state.minProb.toFixed(2)}`;
+      presetBtns.forEach((b) => b.classList.remove("active"));
+      renderGeoJson();
+    });
+
+    const btnOsm = document.getElementById("btn-base-osm");
+    const btnSat = document.getElementById("btn-base-sat");
+
+    btnOsm.addEventListener("click", () => {
+      if (!map.hasLayer(baseOsm)) {
+        map.removeLayer(baseSat);
+        baseOsm.addTo(map);
+      }
+      btnOsm.classList.add("active");
+      btnSat.classList.remove("active");
+    });
+
+    btnSat.addEventListener("click", () => {
+      if (!map.hasLayer(baseSat)) {
+        map.removeLayer(baseOsm);
+        baseSat.addTo(map);
+      }
+      btnSat.classList.add("active");
+      btnOsm.classList.remove("active");
+    });
+
+    document.getElementById("btn-reset-zoom").addEventListener("click", () => {
+      if (state.urbanBounds && state.urbanBounds.isValid()) {
+        map.fitBounds(state.urbanBounds, { padding: [24, 24] });
+      }
+    });
+
+    map.on("click", () => {
+      if (state.selectedLayer) {
+        renderGeoJson();
+        updateInspector(null);
+      }
+    });
+
+    initData();
+  </script>
+</body>
+</html>
