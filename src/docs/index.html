@@ -991,8 +991,8 @@
       mb_5: "MapBiomas — Outras Áreas Não Vegetadas (solo exposto e mineração)",
     };
 
-    // Limiares e demais números vêm de ../saida_modelo/resumo_suscetibilidade.json
-    const RESUMO_URL = "../saida_modelo/resumo_suscetibilidade.json";
+    // Limiares e demais números vêm de ./resumo_suscetibilidade.json
+    const RESUMO_URL = "./resumo_suscetibilidade.json";
     const state = {
       filterType: "zone",
       selectedZone: "alta",
@@ -1271,7 +1271,7 @@
         alertEl.innerHTML = `
           <strong>Resumo não carregado:</strong> não foi possível ler <span class="mono">${RESUMO_URL}</span>
           (${err.message}). Abra este painel via servidor local na raiz do projeto
-          (<span class="mono">uv run python -m http.server 8000</span> e acesse <span class="mono">http://localhost:8000/doc/index.html</span>)
+          (<span class="mono">uv run python src/load_server.py</span> e acesse <span class="mono">http://127.0.0.1:5500/</span>)
           após rodar <span class="mono">src/prediction_pipeline.py</span>.
         `;
         document.getElementById("map-counter").textContent = "Resumo indisponível";
@@ -1280,12 +1280,12 @@
 
       try {
         const [urbRes, suscRes] = await Promise.all([
-          fetch("../saida_modelo/area_urbana.geojson"),
-          fetch("../saida_modelo/susceptibilidade_urbana.geojson"),
+          fetch("./area_urbana.geojson"),
+          fetch("./susceptibilidade_urbana.geojson"),
         ]);
 
         if (!urbRes.ok || !suscRes.ok) {
-          throw new Error("Não foi possível carregar os arquivos GeoJSON em ../saida_modelo/.");
+          throw new Error("Não foi possível carregar os arquivos GeoJSON em ./docs/.");
         }
 
         const urbJson = await urbRes.json();

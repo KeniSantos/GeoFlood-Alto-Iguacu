@@ -27,7 +27,7 @@ from sklearn.model_selection import GroupKFold
 # Caminhos
 BASE_DIR = Path(__file__).parent
 PATH = BASE_DIR / "static"
-OUT_DIR = BASE_DIR / "saida_modelo"
+OUT_DIR = BASE_DIR / "docs"
 OUT_DIR.mkdir(exist_ok=True)
 
 # Parâmetros gerais
