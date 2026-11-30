@@ -43,6 +43,8 @@ collection_dem = "cop-dem-glo-30-dged-cog"
 print("Gerando mascara base")
 bbox = gerar_mascara_base(paths["mascara"]["path"], paths["mascara"]["driver"])
 
+print(bbox)
+
 print("Gerando dem base")
 gerar_dem(bbox, url_stac, collection_dem, paths["dem"])
 
