@@ -44,7 +44,7 @@ Pipeline em Python para o desenvolvimento de um modelo preditivo de suscetibilid
 
 5. **Suba um servidor local para abrir o `doc/index.html`:**
    ```bash
-   uv run python -m http.server 8000
+   uv run python src/load_server.py
    ```
    Acesse `http://localhost:8000/doc/index.html` no navegador.
 
